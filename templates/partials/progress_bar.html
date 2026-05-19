@@ -1,0 +1,38 @@
+{% comment %} {% load humanize %} {% endcomment %}
+<div>
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+    <span style="font-size:26px; font-weight:800; color:var(--green);">
+      ₹{{ campaign.raised_amount|floatformat:0 }}
+    </span>
+    <span style="font-size:13px; color:var(--muted);">
+      of ₹{{ campaign.goal_amount|floatformat:0 }} goal
+    </span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill
+      {% if campaign.progress_pct >= 100 %}done
+      {% elif campaign.days_left <= 7 %}warning
+      {% endif %}"
+      style="width: {{ campaign.progress_pct }}%;">
+      {% if campaign.progress_pct > 15 %}
+        <span class="progress-label">{{ campaign.progress_pct }}%</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stats-row" style="margin-top:.75rem;">
+    <div class="stat-pill">
+      <span class="stat-val">{{ campaign.progress_pct }}%</span>
+      <span class="stat-key">funded</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-val">{{ campaign.donor_count }}</span>
+      <span class="stat-key">donors</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-val">₹{{ campaign.remaining_amount|floatformat:0 }}</span>
+      <span class="stat-key">still needed</span>
+    </div>
+  </div>
+</div>

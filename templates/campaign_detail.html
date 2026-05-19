@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}{{ campaign.title }} — DonorTrack{% endblock %}
+{% block content %}
+<div class="page" style="display:grid; grid-template-columns: 1fr 380px; gap: 1.75rem; align-items: start;">
+
+  <!-- LEFT: campaign info + live progress -->
+  <div>
+    <!-- Header -->
+    <div style="font-size:13px; color:var(--muted); margin-bottom:.5rem;">
+      <a href="/" style="color:var(--muted); text-decoration:none;">← All campaigns</a>
+      &nbsp;·&nbsp; {{ campaign.ngo_name }}
+    </div>
+
+    <div style="font-size:56px; margin-bottom:.75rem;">{{ campaign.cover_emoji }}</div>
+    <h1 style="font-size:26px; font-weight:800; letter-spacing:-.4px; line-height:1.25; margin-bottom:.75rem;">
+      {{ campaign.title }}
+    </h1>
+    <p style="font-size:15px; color:var(--muted); line-height:1.7; margin-bottom:1.5rem;">
+      {{ campaign.description }}
+    </p>
+
+    <!-- Live progress — HTMX polls every 4s -->
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
+        <span class="section-head" style="margin:0;">Live fundraising progress</span>
+        <span style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted);">
+          <span class="live-dot"></span> live
+          <span class="spin htmx-indicator" style="margin-left:3px;"></span>
+        </span>
+      </div>
+
+      <div id="progress-container"
+           hx-get="/campaign/{{ campaign.pk }}/progress/"
+           hx-trigger="every 4s"
+           hx-swap="innerHTML"
+           hx-indicator=".htmx-indicator">
+        {% include 'partials/progress_bar.html' %}
+      </div>
+    </div>
+
+    <!-- Share link -->
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="section-head">Share this campaign</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:.75rem;">
+        Share with friends and family — results update live for everyone.
+      </p>
+      <div class="share-box">
+        <span class="share-url" id="share-url">{{ request.scheme }}://{{ request.get_host }}/campaign/{{ campaign.pk }}/</span>
+        <button class="btn btn-ghost btn-sm"
+                onclick="navigator.clipboard.writeText(document.getElementById('share-url').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500)})">
+          Copy
+        </button>
+      </div>
+    </div>
+
+    <!-- Donor feed — HTMX polls every 8s -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:.75rem;">
+        <span class="section-head" style="margin:0;">Recent donors</span>
+        <span style="font-size:11px; color:var(--muted);">updates every 8s</span>
+      </div>
+      <div id="feed-container"
+           hx-get="/campaign/{{ campaign.pk }}/feed/"
+           hx-trigger="every 8s"
+           hx-swap="innerHTML">
+        {% include 'partials/donations_feed.html' with donations=recent_donations %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: donation form (sticky) -->
+  <div style="position: sticky; top: 74px;">
+    <div class="card" id="donation-form-card"
+         x-data="{
+           amount: null,
+           donorName: '',
+           message: '',
+           customAmount: false,
+           get preview() {
+             return this.amount && this.amount > 0
+               ? '₹' + Number(this.amount).toLocaleString('en-IN')
+               : null
+           },
+           setPreset(val) {
+             this.amount = val;
+             this.customAmount = false;
+             this.$refs.amountInput.value = val;
+           }
+         }">
+
+      <h2 style="font-size:17px; font-weight:700; margin-bottom:1rem;">Make a donation</h2>
+
+      {% if campaign.is_expired %}
+        <div class="badge badge-red" style="padding:8px 14px; font-size:13px; border-radius:9px; display:block; text-align:center;">
+          ⏰ This campaign has ended. Thank you for your support!
+        </div>
+      {% else %}
+
+      <!-- Preset amount chips -->
+      <div class="form-group">
+        <label class="form-label">Choose an amount</label>
+        <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:8px;">
+          {% for preset in preset_amounts %}
+          <button type="button"
+                  class="btn btn-ghost btn-sm"
+                  style="font-size:13px;"
+                  :class="{ 'btn-primary': amount === {{ preset }} && !customAmount }"
+                  @click="setPreset({{ preset }})">
+            ₹{{ preset }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Donation form — HTMX posts, swaps this card's content -->
+      <div id="form-area">
+        {% include 'partials/donation_form.html' %}
+      </div>
+
+      {% endif %}
+    </div>
+
+    <!-- Days left card -->
+    <div class="card" style="margin-top:1rem; text-align:center;">
+      {% if campaign.days_left > 0 %}
+        <div style="font-size:32px; font-weight:800; color: {% if campaign.days_left <= 7 %}var(--amber){% else %}var(--accent){% endif %};">
+          {{ campaign.days_left }}
+        </div>
+        <div style="font-size:13px; color:var(--muted);">days remaining</div>
+      {% else %}
+        <div style="font-size:14px; color:var(--red); font-weight:600;">Campaign ended</div>
+      {% endif %}
+      <div style="font-size:12px; color:var(--muted); margin-top:4px;">Deadline: {{ campaign.deadline|date:"d M Y" }}</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

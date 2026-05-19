@@ -1,0 +1,22 @@
+<div class="success-box">
+  <div style="font-size:48px; margin-bottom:.5rem;">🎉</div>
+  <h3 style="font-size:18px; font-weight:700; color:var(--green); margin-bottom:.4rem;">
+    Thank you, {{ donation.donor_name }}!
+  </h3>
+  <p style="font-size:15px; margin-bottom:.25rem;">
+    Your donation of <strong style="color:var(--green);">₹{{ donation.amount|floatformat:0 }}</strong> was received.
+  </p>
+  <p style="font-size:13px; color:var(--muted); margin-bottom:1rem;">
+    Watch the progress bar update live as more donations come in. 💚
+  </p>
+  {% if donation.message %}
+  <div style="background:#fff; border-radius:9px; padding:10px 14px; font-size:13px;
+              color:var(--muted); font-style:italic; margin-bottom:1rem;">
+    "{{ donation.message }}"
+  </div>
+  {% endif %}
+  <button onclick="location.reload()"
+          class="btn btn-ghost btn-sm" style="font-size:13px;">
+    ← Back to campaign
+  </button>
+</div>

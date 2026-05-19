@@ -1,0 +1,21 @@
+{% if donations %}
+  {% for d in donations %}
+  <div class="feed-item">
+    <div class="feed-avatar">{{ d.donor_name|slice:":2"|upper }}</div>
+    <div style="flex:1; min-width:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="feed-name">{{ d.donor_name }}</span>
+        <span class="feed-amount">+₹{{ d.amount|floatformat:0 }}</span>
+      </div>
+      {% if d.message %}
+        <div class="feed-msg">"{{ d.message|truncatechars:80 }}"</div>
+      {% endif %}
+      <div class="feed-time">{{ d.donated_at|timesince }} ago</div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty" style="padding:1.5rem 0;">
+    Be the first to donate! 💚
+  </div>
+{% endif %}

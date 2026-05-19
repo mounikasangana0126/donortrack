@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}NGO Dashboard — DonorTrack{% endblock %}
+{% block content %}
+<div class="page">
+
+  <!-- Header -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:10px;">
+    <div>
+      <h1 style="font-size:22px; font-weight:800;">NGO Dashboard</h1>
+      <p style="font-size:13px; color:var(--muted); margin-top:2px;">Welcome, {{ request.user.username }}</p>
+    </div>
+    <a href="/dashboard/campaign/new/" class="btn btn-primary">+ New campaign</a>
+  </div>
+
+  <!-- Messages -->
+  {% for msg in messages %}
+  <div style="background:var(--green-bg); border:1px solid var(--green-light); border-radius:9px;
+              padding:10px 16px; margin-bottom:1rem; font-size:14px; color:#065f46;">
+    ✓ {{ msg }}
+  </div>
+  {% endfor %}
+
+  <!-- Platform total -->
+  <div class="card" style="margin-bottom:1.5rem; background:linear-gradient(135deg,#4f46e5,#059669); color:#fff; border:none;">
+    <div style="font-size:13px; opacity:.8; margin-bottom:4px;">Total raised across all campaigns</div>
+    <div style="font-size:36px; font-weight:800;">₹{{ platform_total|floatformat:0 }}</div>
+    <div style="font-size:13px; opacity:.7; margin-top:4px;">{{ campaigns|length }} campaign{{ campaigns|length|pluralize }}</div>
+  </div>
+
+  <!-- Campaign table -->
+  <div class="section-head">All campaigns</div>
+
+  {% if campaigns %}
+  <div id="campaign-list" style="display:flex; flex-direction:column; gap:10px;">
+    {% for c in campaigns %}
+      {% include 'partials/campaign_row.html' %}
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty" style="padding:3rem 1rem;">
+    <p style="font-size:40px; margin-bottom:.5rem;">🌱</p>
+    <p>No campaigns yet.</p>
+    <a href="/dashboard/campaign/new/" class="btn btn-primary" style="margin-top:1rem; display:inline-flex;">
+      Create your first campaign →
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

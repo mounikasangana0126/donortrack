@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}DonorTrack — Fund the causes that matter{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Fund the causes<br>that matter 💚</h1>
+  <p>Every rupee brings a family clean water, a child a meal, a community hope.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="val">₹{{ total_raised|floatformat:0 }}</span>
+      <span class="key">Total raised</span>
+    </div>
+    <div class="hero-stat">
+      <span class="val">{{ total_donors }}</span>
+      <span class="key">Donors</span>
+    </div>
+    <div class="hero-stat">
+      <span class="val">{{ total_campaigns }}</span>
+      <span class="key">Active campaigns</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem;">
+    <h2 style="font-size:20px; font-weight:700;">Active campaigns</h2>
+    <span style="font-size:13px; color:var(--muted);">{{ campaigns.count }} campaigns live</span>
+  </div>
+
+  {% if campaigns %}
+  <div class="campaign-grid">
+    {% for c in campaigns %}
+    <a href="/campaign/{{ c.pk }}/" class="campaign-card">
+      <div class="campaign-card-cover">{{ c.cover_emoji }}</div>
+      <div class="campaign-card-body">
+        <div>
+          <p class="campaign-card-title">{{ c.title }}</p>
+          <p class="campaign-card-ngo">{{ c.ngo_name }}</p>
+        </div>
+
+        <!-- mini progress bar -->
+        <div class="progress-wrap" style="margin: 4px 0;">
+          <div class="progress-track" style="height:10px;">
+            <div class="progress-fill {% if c.progress_pct >= 100 %}done{% elif c.days_left <= 7 %}warning{% endif %}"
+                 style="width:{{ c.progress_pct }}%;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:14px; font-weight:700; color:var(--green);">
+            ₹{{ c.raised_amount|floatformat:0 }}
+            <span style="font-size:12px; font-weight:400; color:var(--muted);">of ₹{{ c.goal_amount|floatformat:0 }}</span>
+          </span>
+          <span class="badge {% if c.days_left <= 7 %}badge-amber{% else %}badge-green{% endif %}">
+            {{ c.days_left }}d left
+          </span>
+        </div>
+
+        <div style="font-size:12px; color:var(--muted);">{{ c.donor_count }} donors · {{ c.progress_pct }}% funded</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <p style="font-size:40px; margin-bottom:.5rem;">🌱</p>
+    <p>No active campaigns yet. <a href="/admin/">Create one in Admin →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

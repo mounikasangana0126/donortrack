@@ -1,0 +1,59 @@
+<form hx-post="/campaign/{{ campaign.pk }}/donate/"
+      hx-target="#form-area"
+      hx-swap="innerHTML"
+      hx-indicator="#donate-btn">
+
+  {% csrf_token %}
+
+  <div class="form-group">
+    <label class="form-label" for="id_amount">Custom amount (₹)</label>
+    <input class="form-input" type="number" name="amount" id="id_amount"
+           placeholder="or type your own amount"
+           min="1" step="1"
+           x-ref="amountInput"
+           x-model.number="amount"
+           @input="customAmount = true">
+    {% if form.amount.errors %}
+      <ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+
+  <!-- Live preview -->
+  <div x-show="preview" style="background:var(--green-bg); border:1px solid var(--green-light);
+       border-radius:9px; padding:10px 14px; margin-bottom:1rem; font-size:14px;">
+    You're donating <strong x-text="preview" style="color:var(--green);"></strong> 🎉
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="id_donor_name">Your name</label>
+    <input class="form-input" type="text" name="donor_name" id="id_donor_name"
+           placeholder="Anonymous"
+           x-model="donorName"
+           value="{{ form.donor_name.value|default:'' }}">
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="id_message">Message <span style="font-weight:400;text-transform:none">(optional)</span></label>
+    <textarea class="form-input" name="message" id="id_message"
+              rows="2"
+              placeholder="Leave a word of encouragement..."
+              maxlength="300"
+              x-model="message">{{ form.message.value|default:'' }}</textarea>
+  </div>
+
+  {% if form.non_field_errors %}
+    <ul class="errorlist" style="margin-bottom:.75rem;">
+      {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <button id="donate-btn" type="submit" class="btn btn-green btn-full"
+          :disabled="!amount || amount <= 0">
+    <span class="htmx-indicator spin" style="border-top-color:#fff;"></span>
+    <span x-text="preview ? 'Donate ' + preview + ' now' : 'Enter an amount'"></span>
+  </button>
+
+  <p style="font-size:11px; color:var(--muted); text-align:center; margin-top:.65rem;">
+    🔒 Secure · Your details are never shared
+  </p>
+</form>

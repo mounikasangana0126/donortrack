@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DonorTrack{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:         #f4f6ff;
+      --surface:    #ffffff;
+      --border:     #e4e7f0;
+      --text:       #111827;
+      --muted:      #6b7280;
+      --green:      #059669;
+      --green-bg:   #ecfdf5;
+      --green-light:#d1fae5;
+      --accent:     #4f46e5;
+      --accent-bg:  #eef2ff;
+      --accent-mid: #6366f1;
+      --amber:      #d97706;
+      --amber-bg:   #fffbeb;
+      --red:        #dc2626;
+      --red-bg:     #fef2f2;
+      --radius:     12px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; min-height: 100vh; }
+
+    /* Nav */
+    .nav { background: var(--surface); border-bottom: 1px solid var(--border);
+           padding: 0 1.5rem; height: 58px; display: flex; align-items: center;
+           justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .nav-brand { font-size: 19px; font-weight: 800; color: var(--accent);
+                 text-decoration: none; letter-spacing: -0.4px; }
+    .nav-brand span { color: var(--green); }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-link { font-size: 13px; color: var(--muted); text-decoration: none;
+                padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+                transition: all .15s; font-weight: 500; }
+    .nav-link:hover { background: var(--accent-bg); color: var(--accent); border-color: #c7d2fe; }
+    .nav-link.active { background: var(--accent-bg); color: var(--accent); border-color: #c7d2fe; }
+
+    /* Layout */
+    .page     { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    .page-sm  { max-width: 680px;  margin: 0 auto; padding: 2.5rem 1.25rem; }
+
+    /* Cards */
+    .card { background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.4rem 1.6rem; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 22px;
+           border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer;
+           border: none; text-decoration: none; transition: all .15s; font-family: inherit; }
+    .btn-primary  { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #4338ca; transform: translateY(-1px); }
+    .btn-primary:active { transform: none; }
+    .btn-green    { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #047857; transform: translateY(-1px); }
+    .btn-ghost    { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg); }
+    .btn-full     { width: 100%; justify-content: center; font-size: 16px; padding: 14px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+
+    /* Forms */
+    .form-group  { margin-bottom: 1rem; }
+    .form-label  { display: block; font-size: 12px; font-weight: 600; color: var(--muted);
+                   text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+    .form-input  { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+                   border-radius: 9px; font-size: 15px; font-family: inherit;
+                   background: #fff; color: var(--text); transition: border-color .15s; }
+    .form-input:focus { outline: none; border-color: var(--accent);
+                        box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+    .form-input::placeholder { color: #c0c4d0; }
+    textarea.form-input { resize: vertical; }
+    .errorlist { list-style: none; color: var(--red); font-size: 12px; margin-top: 4px; }
+
+    /* Progress bar */
+    .progress-wrap   { margin: 1rem 0; }
+    .progress-track  { height: 18px; background: #e9ecef; border-radius: 99px;
+                       overflow: hidden; position: relative; }
+    .progress-fill   { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(.4,0,.2,1);
+                       background: linear-gradient(90deg, var(--green) 0%, #34d399 100%);
+                       min-width: 3px; display: flex; align-items: center;
+                       justify-content: flex-end; padding-right: 8px; }
+    .progress-fill.warning { background: linear-gradient(90deg, var(--amber) 0%, #fbbf24 100%); }
+    .progress-fill.done    { background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%); }
+    .progress-label  { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.9);
+                       white-space: nowrap; }
+
+    /* Stat pills */
+    .stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 1rem 0; }
+    .stat-pill { display: flex; flex-direction: column; background: var(--bg);
+                 border: 1px solid var(--border); border-radius: 10px;
+                 padding: 10px 16px; min-width: 110px; }
+    .stat-val  { font-size: 20px; font-weight: 700; color: var(--text); }
+    .stat-key  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
+             font-weight: 600; padding: 3px 9px; border-radius: 99px; }
+    .badge-green  { background: var(--green-light); color: #065f46; }
+    .badge-amber  { background: var(--amber-bg);    color: #92400e; }
+    .badge-red    { background: var(--red-bg);      color: #991b1b; }
+    .badge-accent { background: var(--accent-bg);   color: var(--accent); }
+
+    /* Campaign grid */
+    .campaign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .campaign-card { background: var(--surface); border: 1px solid var(--border);
+                     border-radius: var(--radius); overflow: hidden;
+                     text-decoration: none; color: var(--text);
+                     display: flex; flex-direction: column;
+                     transition: transform .15s, box-shadow .15s; }
+    .campaign-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .campaign-card-cover { height: 90px; display: flex; align-items: center;
+                           justify-content: center; font-size: 48px;
+                           background: linear-gradient(135deg, var(--accent-bg), #f0fdf4); }
+    .campaign-card-body  { padding: 1.1rem 1.25rem; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .campaign-card-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+    .campaign-card-ngo   { font-size: 12px; color: var(--muted); }
+
+    /* Donation feed */
+    .feed-item { display: flex; align-items: flex-start; gap: 10px;
+                 padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-bg);
+                   color: var(--accent); display: flex; align-items: center; justify-content: center;
+                   font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .feed-name   { font-size: 13px; font-weight: 600; }
+    .feed-amount { font-size: 13px; color: var(--green); font-weight: 700; }
+    .feed-msg    { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .feed-time   { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    /* Live dot */
+    .live-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%;
+                display: inline-block; animation: livepulse 1.5s infinite; }
+    @keyframes livepulse {
+      0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(5,150,105,.4); }
+      50%      { opacity:.8; box-shadow: 0 0 0 5px rgba(5,150,105,0); }
+    }
+
+    /* HTMX / spinner */
+    .htmx-indicator { opacity:0; transition: opacity .2s; }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator { opacity:1; }
+    .spin { width:15px; height:15px; border:2px solid #ddd; border-top-color: var(--accent);
+            border-radius:50%; animation: spin .7s linear infinite; display:inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #059669 100%);
+            color: #fff; padding: 3.5rem 1.25rem; text-align: center; }
+    .hero h1  { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: .5rem; }
+    .hero p   { font-size: 16px; opacity: .85; max-width: 500px; margin: 0 auto 1.5rem; }
+    .hero-stats { display: flex; justify-content: center; gap: 2.5rem; margin-top: 1.5rem;
+                  flex-wrap: wrap; }
+    .hero-stat  { display: flex; flex-direction: column; align-items: center; }
+    .hero-stat .val { font-size: 28px; font-weight: 800; }
+    .hero-stat .key { font-size: 12px; opacity: .75; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* Section headings */
+    .section-head { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                    letter-spacing: .07em; color: var(--muted); margin-bottom: 12px; }
+
+    /* Share box */
+    .share-box { background: var(--accent-bg); border: 1.5px dashed #c7d2fe; border-radius: 10px;
+                 padding: 11px 14px; display: flex; align-items: center; gap: 10px; }
+    .share-url { flex:1; font-size: 13px; color: var(--accent); font-family: monospace;
+                 word-break: break-all; }
+
+    /* Misc */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    .empty    { text-align:center; padding: 2rem; color: var(--muted); font-size:14px; }
+    a { color: var(--accent); }
+    .success-box { background: var(--green-bg); border: 1.5px solid var(--green-light);
+                   border-radius: var(--radius); padding: 1.5rem; text-align: center; }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="nav-brand">Donor<span>Track</span> 💚</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Campaigns</a>
+    <a href="/dashboard/" class="nav-link">Dashboard</a>
+    <a href="/admin/" class="nav-link">Admin</a>
+  </div>
+</nav>
+{% block content %}{% endblock %}
+</body>
+</html>

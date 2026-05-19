@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Donations — {{ campaign.title }}{% endblock %}
+{% block content %}
+<div class="page-sm">
+
+  <!-- Breadcrumb -->
+  <div style="font-size:13px; color:var(--muted); margin-bottom:1.25rem;">
+    <a href="/dashboard/" style="color:var(--muted); text-decoration:none;">← Dashboard</a>
+    &nbsp;/&nbsp;
+    <a href="/dashboard/campaign/{{ campaign.pk }}/edit/" style="color:var(--muted); text-decoration:none;">
+      {{ campaign.title|truncatechars:40 }}
+    </a>
+    &nbsp;/&nbsp; Donations
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem; gap:10px; flex-wrap:wrap;">
+    <div>
+      <h1 style="font-size:20px; font-weight:800;">📋 Donations</h1>
+      <p style="font-size:14px; color:var(--muted); margin-top:3px;">{{ campaign.cover_emoji }} {{ campaign.title }}</p>
+    </div>
+    <a href="/campaign/{{ campaign.pk }}/" class="btn btn-ghost btn-sm" target="_blank">👁 View campaign →</a>
+  </div>
+
+  <!-- Summary stats -->
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:1.5rem;">
+    <div class="stat-pill">
+      <span class="stat-val" style="color:var(--green);">₹{{ campaign.raised_amount|floatformat:0 }}</span>
+      <span class="stat-key">total raised</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-val">{{ campaign.donor_count }}</span>
+      <span class="stat-key">donors</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-val">{{ campaign.progress_pct }}%</span>
+      <span class="stat-key">of goal</span>
+    </div>
+  </div>
+
+  <!-- Donations table -->
+  {% if donations %}
+  <div class="card" style="padding:0; overflow:hidden;">
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <thead>
+        <tr style="background:var(--bg); border-bottom:1px solid var(--border);">
+          <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700;
+                     text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Donor</th>
+          <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700;
+                     text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Amount</th>
+          <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700;
+                     text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Message</th>
+          <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700;
+                     text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Status</th>
+          <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700;
+                     text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in donations %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:11px 16px;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div style="width:32px; height:32px; border-radius:50%; background:var(--accent-bg);
+                          color:var(--accent); display:flex; align-items:center; justify-content:center;
+                          font-weight:700; font-size:12px; flex-shrink:0;">
+                {{ d.donor_name|slice:":2"|upper }}
+              </div>
+              <span style="font-weight:600;">{{ d.donor_name }}</span>
+            </div>
+          </td>
+          <td style="padding:11px 16px; text-align:right; font-weight:700; color:var(--green);">
+            ₹{{ d.amount|floatformat:0 }}
+          </td>
+          <td style="padding:11px 16px; color:var(--muted); font-size:13px; font-style:italic; max-width:200px;">
+            {% if d.message %}"{{ d.message|truncatechars:60 }}"{% else %}—{% endif %}
+          </td>
+          <td style="padding:11px 16px; text-align:right;">
+            {% if d.verified %}
+              <span class="badge badge-green">✓ Verified</span>
+            {% else %}
+              <span class="badge badge-amber">⏳ Pending</span>
+            {% endif %}
+          </td>
+          <td style="padding:11px 16px; text-align:right; font-size:12px; color:var(--muted);">
+            {{ d.donated_at|date:"d M Y" }}<br>
+            <span style="font-size:11px;">{{ d.donated_at|time:"h:i A" }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p style="font-size:12px; color:var(--muted); margin-top:.75rem; text-align:right;">
+    {{ donations|length }} donation{{ donations|length|pluralize }} total
+  </p>
+
+  {% else %}
+  <div class="empty">
+    <p style="font-size:36px; margin-bottom:.5rem;">💸</p>
+    <p>No donations yet for this campaign.</p>
+    <a href="/campaign/{{ campaign.pk }}/" style="margin-top:.75rem; display:inline-block;"
+       target="_blank">Share the campaign link →</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

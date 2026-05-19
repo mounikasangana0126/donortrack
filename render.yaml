@@ -37,7 +37,7 @@ services:
       - key: DJANGO_SUPERUSER_EMAIL
         value: admin@example.com
       - key: DJANGO_SUPERUSER_PASSWORD
-        value: YourSecurePassword  # replace with a strong password
+        value: admin
 
 databases:
   - name: donortrack-db

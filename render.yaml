@@ -2,19 +2,42 @@ services:
   - type: web
     name: donortrack
     runtime: python
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
-    startCommand: bash -c "python manage.py migrate --noinput && gunicorn Donortrack.wsgi:application"
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: bash -c "\
+      python manage.py migrate --noinput && \
+      python manage.py loaddata seed.json && \
+      python manage.py createsuperuser --noinput \
+        --username $DJANGO_SUPERUSER_USERNAME \
+        --email $DJANGO_SUPERUSER_EMAIL && \
+      gunicorn standupbot.wsgi:application \
+    "
     envVars:
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
         value: False
-      - key: CSRF_TRUSTED_ORIGINS
-        value: https://donortrack.onrender.com
-      - key: DATABASE_URL
+      - key: DB_NAME
+        value: standupbot
+      - key: DB_USER
+        value: standupbot
+      - key: DB_PASSWORD
         fromDatabase:
           name: donortrack-db
-          property: connectionString
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: donortrack-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: donortrack-db
+          property: port
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        value: YourSecurePassword  # replace with a strong password
 
 databases:
   - name: donortrack-db
